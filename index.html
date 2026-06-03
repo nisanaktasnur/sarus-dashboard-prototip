@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sarus Proje Kontrol ve Müşteri Başarı Paneli</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #f4f7fb;
+  --surface: #ffffff;
+  --surface-2: #f8fafc;
+  --text: #0f172a;
+  --muted: #64748b;
+  --line: #dbe4ef;
+  --primary: #2563eb;
+  --primary-2: #60a5fa;
+  --primary-dark: #1e3a8a;
+  --success: #059669;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --sidebar: #07111f;
+  --shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+  --radius: 22px;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+button, input, select, textarea { font: inherit; }
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 290px 1fr;
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  padding: 24px;
+  background: var(--sidebar);
+  color: white;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 34px;
+}
+
+.brand-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #60a5fa, #1d4ed8);
+  font-weight: 800;
+  font-size: 22px;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.brand p,
+.sidebar-card p {
+  margin: 4px 0 0;
+  color: #cbd5e1;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.nav {
+  display: grid;
+  gap: 8px;
+}
+
+.nav-item {
+  display: block;
+  text-decoration: none;
+  padding: 12px 14px;
+  border-radius: 14px;
+  color: #dbeafe;
+  cursor: pointer;
+}
+
+.nav-item.active,
+.nav-item:hover {
+  background: rgba(255, 255, 255, 0.11);
+  color: white;
+}
+
+.sidebar-card {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 24px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.label,
+.eyebrow {
+  display: inline-block;
+  margin-bottom: 8px;
+  color: #93c5fd;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.main {
+  padding: 28px;
+  overflow: hidden;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1fr minmax(290px, 420px);
+  gap: 22px;
+  align-items: stretch;
+  padding: 30px;
+  border-radius: 30px;
+  background: radial-gradient(circle at top left, #2f6cf1, #172b60 46%, #07111f);
+  color: white;
+  box-shadow: var(--shadow);
+}
+
+.hero h2 {
+  margin: 0;
+  max-width: 920px;
+  font-size: clamp(30px, 4vw, 50px);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+}
+
+.hero p {
+  max-width: 930px;
+  margin: 16px 0 0;
+  color: #dbeafe;
+  line-height: 1.75;
+  font-size: 15px;
+}
+
+.hero-status {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  align-self: center;
+  padding: 16px;
+  border: 1px solid rgba(255,255,255,0.14);
+  border-radius: 24px;
+  background: rgba(255,255,255,0.1);
+}
+
+.hero-status div {
+  padding: 14px;
+  border-radius: 18px;
+  background: rgba(255,255,255,0.12);
+}
+
+.hero-status span {
+  display: block;
+  color: #bfdbfe;
+  font-size: 12px;
+}
+
+.hero-status strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 24px;
+}
+
+.module-grid,
+.kpi-grid,
+.content-grid {
+  display: grid;
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.module-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.content-grid { grid-template-columns: minmax(0, 1.55fr) minmax(360px, 0.7fr); }
+.content-grid.two-equal { grid-template-columns: 1fr 1fr; }
+
+.panel,
+.kpi-card,
+.module-card,
+.toolbar {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 35px rgba(15, 23, 42, 0.04);
+}
+
+.module-card {
+  padding: 20px;
+}
+
+.module-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin-bottom: 14px;
+  border-radius: 16px;
+  background: #eff6ff;
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.module-card h3,
+.panel h3 {
+  margin: 0;
+}
+
+.module-card p,
+.panel p,
+.kpi-card p {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.module-card p {
+  min-height: 45px;
+  margin: 8px 0 14px;
+  font-size: 13px;
+}
+
+.module-count {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--primary-dark);
+}
+
+.toolbar {
+  display: grid;
+  grid-template-columns: 180px 250px 1fr;
+  gap: 14px;
+  align-items: end;
+  margin-top: 22px;
+  padding: 18px;
+}
+
+.field label,
+.dialog-card label {
+  display: grid;
+  gap: 7px;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: white;
+  color: var(--text);
+  outline: none;
+}
+
+input,
+select {
+  height: 42px;
+  padding: 0 12px;
+}
+
+textarea {
+  min-height: 110px;
+  padding: 12px;
+  resize: vertical;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #60a5fa;
+  box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.18);
+}
+
+.kpi-card {
+  padding: 22px;
+}
+
+.kpi-card span {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.kpi-card strong {
+  display: block;
+  margin-top: 10px;
+  font-size: 34px;
+  letter-spacing: -0.04em;
+}
+
+.kpi-card p {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.panel {
+  overflow: hidden;
+}
+
+.panel.wide {
+  min-width: 0;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  padding: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.panel-header p {
+  margin: 5px 0 0;
+  font-size: 13px;
+}
+
+.primary-btn,
+.ghost-btn {
+  border: 0;
+  border-radius: 14px;
+  padding: 11px 15px;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.primary-btn {
+  background: var(--primary);
+  color: white;
+}
+
+.primary-btn:hover { background: #1d4ed8; }
+
+.ghost-btn {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.close-btn {
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  font-size: 24px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  max-height: 560px;
+}
+
+table {
+  width: 100%;
+  min-width: 980px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface-2);
+  color: var(--muted);
+  text-align: left;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+th, td {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+td .sub {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 5px 9px;
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.badge.module { background: #eff6ff; color: #1d4ed8; }
+.badge.critical { background: #fee2e2; color: #991b1b; }
+.badge.high { background: #ffedd5; color: #9a3412; }
+.badge.medium { background: #f1f5f9; color: #334155; }
+.badge.low { background: #ecfdf5; color: #065f46; }
+.badge.open { background: #fee2e2; color: #991b1b; }
+.badge.progress { background: #fef3c7; color: #92400e; }
+.badge.planned { background: #dbeafe; color: #1e40af; }
+.badge.done { background: #dcfce7; color: #166534; }
+
+.risk-list,
+.improvement-list,
+.summary-box,
+.bar-chart {
+  padding: 20px;
+}
+
+.risk-row { margin-bottom: 16px; }
+.risk-row:last-child { margin-bottom: 0; }
+
+.risk-head {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 7px;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.progress {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: #e2e8f0;
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #60a5fa, #2563eb);
+}
+
+.chart-row {
+  display: grid;
+  grid-template-columns: 115px 1fr 34px;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 14px;
+  font-size: 13px;
+}
+
+.chart-bar {
+  height: 12px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  overflow: hidden;
+}
+
+.chart-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #93c5fd, #2563eb);
+}
+
+.improvement-item {
+  margin-bottom: 14px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #f8fafc;
+}
+
+.improvement-item strong { display: block; margin-top: 8px; }
+.improvement-item p { margin: 6px 0 0; font-size: 13px; }
+
+.summary-box {
+  display: grid;
+  gap: 12px;
+}
+
+.summary-note {
+  padding: 15px;
+  border-radius: 18px;
+  background: #f8fafc;
+  border: 1px solid var(--line);
+  color: #334155;
+  line-height: 1.65;
+}
+
+dialog {
+  width: min(960px, calc(100vw - 32px));
+  border: 0;
+  border-radius: 28px;
+  padding: 0;
+  box-shadow: 0 30px 90px rgba(15, 23, 42, 0.34);
+}
+
+dialog::backdrop { background: rgba(15, 23, 42, 0.55); }
+
+.dialog-card { padding: 24px; }
+
+.dialog-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 18px;
+}
+
+.dialog-header h3 {
+  margin: 0;
+  font-size: 22px;
+}
+
+.dialog-header p {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.full { grid-column: 1 / -1; }
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+@media (max-width: 1180px) {
+  .app-shell { grid-template-columns: 1fr; }
+  .sidebar { position: static; height: auto; }
+  .sidebar-card { position: static; margin-top: 22px; }
+  .hero, .content-grid, .content-grid.two-equal { grid-template-columns: 1fr; }
+  .module-grid, .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .toolbar { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 720px) {
+  .main, .sidebar { padding: 18px; }
+  .hero { padding: 22px; }
+  .module-grid, .kpi-grid, .hero-status, .form-grid { grid-template-columns: 1fr; }
+}
+
+
+/* Sol menüden tıklanınca ilgili alanın üstte düzgün görünmesi için */
+#dashboard,
+#requests,
+#risks,
+#improvement,
+#summary {
+  scroll-margin-top: 24px;
+}
+
+.nav-item {
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.nav-item:active {
+  transform: translateY(1px);
+}
+
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">S</div>
+        <div>
+          <h1>Sarus Hub</h1>
+          <p>Proje Kontrol & Müşteri Başarı</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <a class="nav-item active" href="#dashboard" data-section="dashboard">Dashboard</a>
+        <a class="nav-item" href="#requests" data-section="requests">Talep Yönetimi</a>
+        <a class="nav-item" href="#risks" data-section="risks">Risk Erken Uyarı</a>
+        <a class="nav-item" href="#improvement" data-section="improvement">İyileştirme</a>
+        <a class="nav-item" href="#summary" data-section="summary">Yönetici Özeti</a>
+      </nav>
+
+      <div class="sidebar-card">
+        <span class="label">Temsili Senaryo</span>
+        <strong>Antalya Eğitim ve Araştırma Hastanesi</strong>
+        <p>HBYS, Bulut, PACS ve LIS/LBYS süreçleri için örnek proje kontrol paneli.</p>
+      </div>
+    </aside>
+
+    <main class="main" id="dashboard">
+      <header class="hero">
+        <div>
+          <span class="eyebrow">Dashboard Prototipi</span>
+          <h2>Sarus Ekosistemi Proje Kontrol ve Müşteri Başarı Paneli</h2>
+          <p>
+            Bu panel; hasta, hasta yakını ve hastane çalışanı geri bildirimlerini Sarus HBYS,
+            Bulut, PACS ve LIS/LBYS çözümleriyle ilişkilendirerek talep önceliklendirme,
+            risk takibi, saha-merkez koordinasyonu ve iyileştirme aksiyonlarını izlemek için tasarlanmıştır.
+          </p>
+        </div>
+
+        <div class="hero-status">
+          <div>
+            <span>Proje Durumu</span>
+            <strong id="projectStatus">Sarı</strong>
+          </div>
+          <div>
+            <span>Müşteri Sağlığı</span>
+            <strong id="customerHealth">0/100</strong>
+          </div>
+          <div>
+            <span>Canlı Geçiş</span>
+            <strong>%68</strong>
+          </div>
+          <div>
+            <span>Eğitim</span>
+            <strong>%76</strong>
+          </div>
+        </div>
+      </header>
+
+      <section class="module-grid" id="moduleCards"></section>
+
+      <section class="toolbar">
+        <div class="field">
+          <label>Modül</label>
+          <select id="moduleFilter">
+            <option value="ALL">Tümü</option>
+            <option value="HBYS">HBYS</option>
+            <option value="BULUT">Bulut</option>
+            <option value="PACS">PACS</option>
+            <option value="LIS">LIS/LBYS</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Geri Bildirim Kaynağı</label>
+          <select id="sourceFilter">
+            <option value="ALL">Tümü</option>
+            <option value="EMPLOYEE">Hastane Çalışanı</option>
+            <option value="PATIENT">Hasta</option>
+            <option value="RELATIVE">Hasta Yakını</option>
+          </select>
+        </div>
+
+        <div class="field search-field">
+          <label>Arama</label>
+          <input id="searchInput" type="search" placeholder="Konu, rol, alan, risk ara..." />
+        </div>
+      </section>
+
+      <section class="kpi-grid">
+        <article class="kpi-card">
+          <span>Açık Talep</span>
+          <strong id="openRequests">0</strong>
+          <p>Tamamlanmamış kayıtlar</p>
+        </article>
+        <article class="kpi-card">
+          <span>Kritik Risk</span>
+          <strong id="criticalRisks">0</strong>
+          <p>Hasta güvenliği / entegrasyon etkili</p>
+        </article>
+        <article class="kpi-card">
+          <span>Geciken Aksiyon</span>
+          <strong id="delayedActions">0</strong>
+          <p>Yüksek skorlu açık işler</p>
+        </article>
+        <article class="kpi-card">
+          <span>ISO/KVKK Kontrol</span>
+          <strong>%82</strong>
+          <p>Yetki, loglama ve erişim farkındalığı</p>
+        </article>
+      </section>
+
+      <section class="content-grid" id="requests">
+        <article class="panel wide">
+          <div class="panel-header">
+            <div>
+              <h3>Talep ve Geri Bildirim Kayıtları</h3>
+              <p>Kişi tipi, pozisyon, alan, öncelik ve aksiyon takibi</p>
+            </div>
+            <button class="primary-btn" id="openFormButton">+ Yeni Kayıt</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Modül</th>
+                  <th>Kaynak</th>
+                  <th>Rol / Alan</th>
+                  <th>Konu ve Aksiyon</th>
+                  <th>Öncelik</th>
+                  <th>Durum</th>
+                  <th>Skor</th>
+                </tr>
+              </thead>
+              <tbody id="requestTableBody"></tbody>
+            </table>
+          </div>
+        </article>
+
+        <aside class="panel" id="risks">
+          <div class="panel-header">
+            <div>
+              <h3>Risk Erken Uyarı</h3>
+              <p>Proje yöneticisi haftalık takip alanı</p>
+            </div>
+          </div>
+          <div id="riskBars" class="risk-list"></div>
+        </aside>
+      </section>
+
+      <section class="content-grid two-equal">
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h3>Modül Dağılımı</h3>
+              <p>HBYS, Bulut, PACS ve LIS kırılımı</p>
+            </div>
+          </div>
+          <div id="moduleChart" class="bar-chart"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h3>Geri Bildirim Kaynağı</h3>
+              <p>Hasta, hasta yakını ve çalışan ayrımı</p>
+            </div>
+          </div>
+          <div id="sourceChart" class="bar-chart"></div>
+        </article>
+      </section>
+
+      <section class="content-grid two-equal">
+        <article class="panel" id="improvement">
+          <div class="panel-header">
+            <div>
+              <h3>İyileştirme Aksiyonları</h3>
+              <p>5S/Kaizen mantığı ile süreç standardizasyonu ve küçük iyileştirme kayıtları</p>
+            </div>
+          </div>
+          <div id="improvementList" class="improvement-list"></div>
+        </article>
+
+        <article class="panel" id="summary">
+          <div class="panel-header">
+            <div>
+              <h3>Yönetici Özeti</h3>
+              <p>Haftalık raporda kullanılabilecek kısa çıktı</p>
+            </div>
+          </div>
+          <div id="executiveSummary" class="summary-box"></div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="requestDialog">
+    <form method="dialog" class="dialog-card" id="requestForm">
+      <div class="dialog-header">
+        <div>
+          <h3>Yeni Talep / Geri Bildirim Kaydı</h3>
+          <p>Standart kayıt formu; kaynak, rol, modül, etki ve sözleşme kapsamını birlikte değerlendirir.</p>
+        </div>
+        <button type="button" class="ghost-btn close-btn" id="closeFormButton">×</button>
+      </div>
+
+      <div class="form-grid">
+        <label>
+          Geri Bildirim Kaynağı
+          <select id="formSource" required>
+            <option value="EMPLOYEE">Hastane Çalışanı</option>
+            <option value="PATIENT">Hasta</option>
+            <option value="RELATIVE">Hasta Yakını</option>
+          </select>
+        </label>
+
+        <label>
+          İlgili Sarus Çözümü
+          <select id="formModule" required>
+            <option value="HBYS">HBYS</option>
+            <option value="BULUT">Bulut</option>
+            <option value="PACS">PACS</option>
+            <option value="LIS">LIS/LBYS</option>
+          </select>
+        </label>
+
+        <label>
+          Pozisyon / Kişi Tipi
+          <input id="formRole" required placeholder="Doktor, hemşire, hasta, BT uzmanı..." />
+        </label>
+
+        <label>
+          Alan
+          <input id="formArea" required placeholder="Poliklinik, laboratuvar, radyoloji..." />
+        </label>
+
+        <label class="full">
+          Talep / Sorun Açıklaması
+          <textarea id="formTopic" required placeholder="Talep, hata, eğitim ihtiyacı veya süreç iyileştirme önerisi..."></textarea>
+        </label>
+
+        <label>
+          Hasta Güvenliği Etkisi
+          <select id="formPatientSafety">
+            <option value="1">1 - Düşük</option>
+            <option value="3">3 - Orta</option>
+            <option value="5">5 - Yüksek</option>
+          </select>
+        </label>
+
+        <label>
+          Operasyonel Etki
+          <select id="formOperationalImpact">
+            <option value="1">1 - Düşük</option>
+            <option value="3">3 - Orta</option>
+            <option value="5">5 - Yüksek</option>
+          </select>
+        </label>
+
+        <label>
+          Yasal / Finansal Etki
+          <select id="formLegalImpact">
+            <option value="1">1 - Düşük</option>
+            <option value="3">3 - Orta</option>
+            <option value="5">5 - Yüksek</option>
+          </select>
+        </label>
+
+        <label>
+          Etkilenen Kullanıcı
+          <select id="formUserImpact">
+            <option value="1">1 - Az</option>
+            <option value="3">3 - Orta</option>
+            <option value="5">5 - Çok</option>
+          </select>
+        </label>
+
+        <label>
+          Geçici Çözüm
+          <select id="formWorkaround">
+            <option value="0">Var</option>
+            <option value="3">Kısıtlı</option>
+            <option value="5">Yok</option>
+          </select>
+        </label>
+
+        <label>
+          Sözleşme Kapsamı
+          <select id="formContract">
+            <option value="5">Kapsam İçi</option>
+            <option value="3">Değerlendirilecek</option>
+            <option value="1">Kapsam Dışı</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="dialog-actions">
+        <button type="button" class="ghost-btn" id="resetFormButton">Temizle</button>
+        <button type="submit" class="primary-btn">Kaydı Oluştur</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+/**
+ * Sarus Proje Kontrol ve Müşteri Başarı Paneli
+ * -------------------------------------------------------
+ * Bu prototip, Teknoritma proje yöneticisi pozisyonundaki şu beklentilere cevap verir:
+ * - Müşteri taleplerini önceliklere göre yönetme
+ * - Planlama, organizasyon ve düzenli raporlama
+ * - Saha ile merkez arasında koordinasyon
+ * - Risk ve gecikmeleri önceden belirleme
+ * - Üst yönetime düzenli durum raporu sunma
+ *
+ * Algoritma Özeti:
+ * 1) Her kayıt standart alanlarla tutulur: modül, kaynak, rol, alan, konu, risk tipi, durum ve etki kriterleri.
+ * 2) Öncelik skoru ağırlıklı olarak hesaplanır.
+ * 3) Skora göre Kritik / Yüksek / Orta / Düşük etiketi atanır.
+ * 4) Filtrelerden sonra KPI, sağlık skoru, risk barları ve yönetici özeti otomatik yenilenir.
+ */
+
+const MODULES = {
+  HBYS: {
+    label: "Sarus HBYS",
+    short: "HBYS",
+    description: "Klinik, idari ve finansal hastane süreçleri",
+    icon: "H",
+  },
+  BULUT: {
+    label: "Sarus Bulut",
+    short: "Bulut",
+    description: "Çok lokasyonlu sağlık yapıları ve merkezi takip",
+    icon: "B",
+  },
+  PACS: {
+    label: "Sarus PACS",
+    short: "PACS",
+    description: "Radyoloji, görüntüleme ve DICOM/HL7 entegrasyonu",
+    icon: "P",
+  },
+  LIS: {
+    label: "Sarus LIS/LBYS",
+    short: "LIS",
+    description: "Laboratuvar, numune, cihaz entegrasyonu ve kalite kontrol",
+    icon: "L",
+  },
+};
+
+const SOURCE_TYPES = {
+  EMPLOYEE: "Hastane Çalışanı",
+  PATIENT: "Hasta",
+  RELATIVE: "Hasta Yakını",
+};
+
+const STATUS_TYPES = {
+  OPEN: "Açık",
+  IN_PROGRESS: "Devam Ediyor",
+  PLANNED: "Planlandı",
+  DONE: "Tamamlandı",
+};
+
+const RISK_TYPES = {
+  INTEGRATION: "Entegrasyon",
+  EDUCATION: "Eğitim",
+  SECURITY: "Yetki / Güvenlik",
+  GO_LIVE: "Canlı Geçiş",
+  CUSTOMER_REQUEST: "Müşteri Talebi",
+  QUALITY: "Kalite Kontrol",
+  PERFORMANCE: "Performans",
+};
+
+function calculatePriorityScore(effects) {
+  const weights = {
+    patientSafety: 3.0,
+    operationalImpact: 2.5,
+    legalFinancialImpact: 2.0,
+    userImpact: 1.6,
+    workaroundGap: 1.8,
+    contractFit: 1.1,
+  };
+
+  const rawScore =
+    effects.patientSafety * weights.patientSafety +
+    effects.operationalImpact * weights.operationalImpact +
+    effects.legalFinancialImpact * weights.legalFinancialImpact +
+    effects.userImpact * weights.userImpact +
+    effects.workaroundGap * weights.workaroundGap +
+    effects.contractFit * weights.contractFit;
+
+  const maxScore = 5 * Object.values(weights).reduce((sum, value) => sum + value, 0);
+  return Math.round((rawScore / maxScore) * 100);
+}
+
+function getPriorityLabel(score) {
+  if (score >= 80) return "Kritik";
+  if (score >= 62) return "Yüksek";
+  if (score >= 38) return "Orta";
+  return "Düşük";
+}
+
+function createRequest({
+  id,
+  module,
+  sourceType,
+  role,
+  area,
+  topic,
+  riskType,
+  status = STATUS_TYPES.OPEN,
+  action,
+  owner,
+  effects,
+}) {
+  const score = calculatePriorityScore(effects);
+  return {
+    id,
+    module,
+    sourceType,
+    role,
+    area,
+    topic,
+    riskType,
+    status,
+    action,
+    owner,
+    effects,
+    score,
+    priority: getPriorityLabel(score),
+    createdAt: new Date().toISOString(),
+  };
+}
+
+let requests = [
+  createRequest({
+    id: "TK-001",
+    module: "HBYS",
+    sourceType: "EMPLOYEE",
+    role: "Doktor",
+    area: "Poliklinik",
+    topic: "Klinik form ekranında işlem adımı belirsizliği",
+    riskType: "EDUCATION",
+    status: STATUS_TYPES.OPEN,
+    action: "Rol bazlı kısa eğitim ve form akışı kontrolü",
+    owner: "Saha + Merkez Proje Ekibi",
+    effects: { patientSafety: 3, operationalImpact: 4, legalFinancialImpact: 2, userImpact: 4, workaroundGap: 3, contractFit: 5 },
+  }),
+  createRequest({
+    id: "TK-002",
+    module: "LIS",
+    sourceType: "EMPLOYEE",
+    role: "Laboratuvar Teknisyeni",
+    area: "Laboratuvar",
+    topic: "Kritik test sonuçlarının HBYS ekranına geç düşmesi",
+    riskType: "INTEGRATION",
+    status: STATUS_TYPES.IN_PROGRESS,
+    action: "Cihaz entegrasyon log kontrolü ve sonuç onay süreci analizi",
+    owner: "Teknik Ekip + Laboratuvar Sorumlusu",
+    effects: { patientSafety: 5, operationalImpact: 5, legalFinancialImpact: 3, userImpact: 5, workaroundGap: 4, contractFit: 5 },
+  }),
+  createRequest({
+    id: "TK-003",
+    module: "PACS",
+    sourceType: "EMPLOYEE",
+    role: "Radyoloji Teknisyeni",
+    area: "Radyoloji",
+    topic: "Tetkik bilgisinin modaliteye eksik aktarılması",
+    riskType: "INTEGRATION",
+    status: STATUS_TYPES.OPEN,
+    action: "PACS-HBYS entegrasyon kontrol listesi uygulanacak",
+    owner: "PACS Uzmanı + BT Birimi",
+    effects: { patientSafety: 5, operationalImpact: 5, legalFinancialImpact: 4, userImpact: 4, workaroundGap: 4, contractFit: 5 },
+  }),
+  createRequest({
+    id: "TK-004",
+    module: "BULUT",
+    sourceType: "PATIENT",
+    role: "Hasta",
+    area: "Randevu ve Hasta Portalı",
+    topic: "Hasta portalında randevu geçmişi görüntülenemiyor",
+    riskType: "CUSTOMER_REQUEST",
+    status: STATUS_TYPES.PLANNED,
+    action: "Portal ekran akışı ve kullanıcı bildirimi incelenecek",
+    owner: "Ürün Ekibi + Müşteri Başarı",
+    effects: { patientSafety: 2, operationalImpact: 3, legalFinancialImpact: 1, userImpact: 4, workaroundGap: 2, contractFit: 4 },
+  }),
+  createRequest({
+    id: "TK-005",
+    module: "HBYS",
+    sourceType: "RELATIVE",
+    role: "Hasta Yakını",
+    area: "Hasta Kabul",
+    topic: "Kayıt sürecinde sıra ve yönlendirme bilgilendirmesi yetersiz",
+    riskType: "CUSTOMER_REQUEST",
+    status: STATUS_TYPES.OPEN,
+    action: "Hasta kabul geri bildirimleri sınıflandırılacak",
+    owner: "Hasta Kabul + Proje Ekibi",
+    effects: { patientSafety: 2, operationalImpact: 3, legalFinancialImpact: 1, userImpact: 3, workaroundGap: 2, contractFit: 3 },
+  }),
+  createRequest({
+    id: "TK-006",
+    module: "BULUT",
+    sourceType: "EMPLOYEE",
+    role: "BT Uzmanı",
+    area: "Çok Lokasyonlu Erişim",
+    topic: "Şube bazlı yetki tanımlarında standart farklılığı",
+    riskType: "SECURITY",
+    status: STATUS_TYPES.IN_PROGRESS,
+    action: "Rol bazlı erişim matrisi ve ISO 27001 kontrolü",
+    owner: "BT + Bilgi Güvenliği Sorumlusu",
+    effects: { patientSafety: 3, operationalImpact: 4, legalFinancialImpact: 5, userImpact: 4, workaroundGap: 3, contractFit: 5 },
+  }),
+  createRequest({
+    id: "TK-007",
+    module: "PACS",
+    sourceType: "EMPLOYEE",
+    role: "Radyolog",
+    area: "Raporlama",
+    topic: "Görüntü raporlama ekranında eski tetkik karşılaştırması yavaş",
+    riskType: "PERFORMANCE",
+    status: STATUS_TYPES.PLANNED,
+    action: "İş akışı ve performans geri bildirimi merkeze iletilecek",
+    owner: "Saha Ekibi + Merkez Teknik Ekip",
+    effects: { patientSafety: 3, operationalImpact: 4, legalFinancialImpact: 2, userImpact: 4, workaroundGap: 3, contractFit: 4 },
+  }),
+  createRequest({
+    id: "TK-008",
+    module: "LIS",
+    sourceType: "EMPLOYEE",
+    role: "Kalite Sorumlusu",
+    area: "Kalite Kontrol",
+    topic: "QC uyarılarının haftalık raporda görünür olmaması",
+    riskType: "QUALITY",
+    status: STATUS_TYPES.DONE,
+    action: "LIS kalite kontrol rapor şablonu güncellendi",
+    owner: "Laboratuvar + Proje Ekibi",
+    effects: { patientSafety: 3, operationalImpact: 3, legalFinancialImpact: 3, userImpact: 3, workaroundGap: 2, contractFit: 5 },
+  }),
+];
+
+const improvementItems = [
+  { module: "HBYS", problem: "Klinik formlarda tekrar eden kullanım soruları", method: "Ayıkla: eğitim talebi mi hata mı ayrıştırılır. Standartlaştır: kısa kullanım dokümanı hazırlanır.", gain: "Eğitim sonrası destek talebi azalır." },
+  { module: "BULUT", problem: "Lokasyonların farklı talep formatları kullanması", method: "Düzenle: lokasyon bazlı talepler tek forma alınır. Sürdür: haftalık merkezi kontrol yapılır.", gain: "Müşteri talep yönetimi hızlanır." },
+  { module: "PACS", problem: "Tetkik-görüntü eşleşme sorunları", method: "Temizle: eksik kayıtlar netleştirilir. Standartlaştır: DICOM/HL7 kontrol listesi uygulanır.", gain: "Canlı geçiş riski erken yakalanır." },
+  { module: "LIS", problem: "Kritik sonuç yayınlama gecikmeleri", method: "Ayıkla: cihaz, kullanıcı onayı ve sistem gecikmeleri ayrılır. Kaizen aksiyonu açılır.", gain: "Hasta güvenliği etkisi yüksek talepler önceliklenir." },
+];
+
+const state = { moduleFilter: "ALL", sourceFilter: "ALL", searchText: "" };
+
+function normalizeText(value) {
+  return String(value || "").toLocaleLowerCase("tr-TR");
+}
+
+function groupBy(items, keyGetter) {
+  return items.reduce((acc, item) => {
+    const key = keyGetter(item);
+    acc[key] = (acc[key] || 0) + 1;
+    return acc;
+  }, {});
+}
+
+function getFilteredRequests() {
+  return requests.filter((item) => {
+    const moduleMatch = state.moduleFilter === "ALL" || item.module === state.moduleFilter;
+    const sourceMatch = state.sourceFilter === "ALL" || item.sourceType === state.sourceFilter;
+    const searchableText = normalizeText(`${item.id} ${MODULES[item.module].label} ${SOURCE_TYPES[item.sourceType]} ${item.role} ${item.area} ${item.topic} ${item.action} ${RISK_TYPES[item.riskType]}`);
+    return moduleMatch && sourceMatch && searchableText.includes(normalizeText(state.searchText));
+  });
+}
+
+/**
+ * Müşteri sağlık skoru:
+ * Demo panelde ilk açılışın çok negatif görünmemesi için dengeli hesaplanmıştır.
+ * Kritik ve açık kayıtlar skoru düşürür; tamamlanan kayıtlar cezaya dahil edilmez.
+ */
+function calculateCustomerHealthScore(items) {
+  if (!items.length) return 100;
+
+  const activeItems = items.filter((item) => item.status !== STATUS_TYPES.DONE);
+
+  const totalPenalty = activeItems.reduce((sum, item) => {
+    const priorityPenalty = { Kritik: 7, Yüksek: 4, Orta: 2, Düşük: 1 }[item.priority];
+    const statusPenalty = { Açık: 3, "Devam Ediyor": 2, Planlandı: 1, Tamamlandı: 0 }[item.status];
+    return sum + priorityPenalty + statusPenalty;
+  }, 0);
+
+  return Math.max(55, Math.min(100, 100 - totalPenalty));
+}
+
+function getProjectStatus(score) {
+  if (score >= 80) return "Yeşil";
+  if (score >= 65) return "Sarı";
+  return "Kırmızı";
+}
+
+function getPriorityClass(priority) {
+  return { Kritik: "critical", Yüksek: "high", Orta: "medium", Düşük: "low" }[priority];
+}
+
+function getStatusClass(status) {
+  return { Açık: "open", "Devam Ediyor": "progress", Planlandı: "planned", Tamamlandı: "done" }[status];
+}
+
+function getNextId() {
+  const maxNumber = requests.reduce((max, item) => {
+    const number = Number(String(item.id).replace("TK-", ""));
+    return Number.isFinite(number) ? Math.max(max, number) : max;
+  }, 0);
+  return `TK-${String(maxNumber + 1).padStart(3, "0")}`;
+}
+
+function renderModuleCards(items) {
+  const container = document.getElementById("moduleCards");
+  const counts = groupBy(items, (item) => item.module);
+
+  container.innerHTML = Object.entries(MODULES).map(([key, module]) => `
+    <article class="module-card">
+      <div class="module-icon">${module.icon}</div>
+      <h3>${module.label}</h3>
+      <p>${module.description}</p>
+      <span class="module-count">${counts[key] || 0} filtrelenmiş kayıt</span>
+    </article>
+  `).join("");
+}
+
+function renderKpis(items) {
+  const openRequests = items.filter((item) => item.status !== STATUS_TYPES.DONE).length;
+  const criticalRisks = items.filter((item) => item.priority === "Kritik").length;
+  const delayedActions = items.filter((item) => item.status === STATUS_TYPES.OPEN && item.score >= 80).length;
+  const healthScore = calculateCustomerHealthScore(items);
+
+  document.getElementById("openRequests").textContent = openRequests;
+  document.getElementById("criticalRisks").textContent = criticalRisks;
+  document.getElementById("delayedActions").textContent = delayedActions;
+  document.getElementById("customerHealth").textContent = `${healthScore}/100`;
+  document.getElementById("projectStatus").textContent = getProjectStatus(healthScore);
+}
+
+function renderTable(items) {
+  const tbody = document.getElementById("requestTableBody");
+
+  if (!items.length) {
+    tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:34px; color:#64748b;">Filtrelere uygun kayıt bulunamadı.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = items.map((item) => `
+    <tr>
+      <td><strong>${item.id}</strong></td>
+      <td><span class="badge module">${MODULES[item.module].short}</span></td>
+      <td><strong>${SOURCE_TYPES[item.sourceType]}</strong><span class="sub">${item.sourceType === "EMPLOYEE" ? "İç kullanıcı" : "Dış geri bildirim"}</span></td>
+      <td><strong>${item.role}</strong><span class="sub">${item.area}</span></td>
+      <td><strong>${item.topic}</strong><span class="sub">Aksiyon: ${item.action}</span><span class="sub">Sorumlu: ${item.owner}</span></td>
+      <td><span class="badge ${getPriorityClass(item.priority)}">${item.priority}</span></td>
+      <td><span class="badge ${getStatusClass(item.status)}">${item.status}</span></td>
+      <td><strong>${item.score}</strong></td>
+    </tr>
+  `).join("");
+}
+
+function renderRiskBars(items) {
+  const container = document.getElementById("riskBars");
+  const openItems = items.filter((item) => item.status !== STATUS_TYPES.DONE);
+  const counts = groupBy(openItems, (item) => item.riskType);
+  const max = Math.max(1, ...Object.values(counts));
+
+  container.innerHTML = Object.entries(RISK_TYPES).map(([key, label]) => {
+    const value = counts[key] || 0;
+    const width = Math.round((value / max) * 100);
+    return `
+      <div class="risk-row">
+        <div class="risk-head"><span>${label}</span><span>${value} kayıt</span></div>
+        <div class="progress"><span style="width:${width}%"></span></div>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderSimpleBarChart(elementId, rows) {
+  const container = document.getElementById(elementId);
+  const max = Math.max(1, ...rows.map((row) => row.value));
+
+  container.innerHTML = rows.map((row) => {
+    const width = Math.round((row.value / max) * 100);
+    return `
+      <div class="chart-row">
+        <strong>${row.label}</strong>
+        <div class="chart-bar"><span style="width:${width}%"></span></div>
+        <span>${row.value}</span>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderCharts(items) {
+  const moduleCounts = groupBy(items, (item) => item.module);
+  const sourceCounts = groupBy(items, (item) => item.sourceType);
+
+  renderSimpleBarChart("moduleChart", Object.entries(MODULES).map(([key, module]) => ({ label: module.short, value: moduleCounts[key] || 0 })));
+  renderSimpleBarChart("sourceChart", Object.entries(SOURCE_TYPES).map(([key, label]) => ({ label, value: sourceCounts[key] || 0 })));
+}
+
+function renderImprovements() {
+  const container = document.getElementById("improvementList");
+  container.innerHTML = improvementItems.map((item) => `
+    <div class="improvement-item">
+      <span class="badge module">${MODULES[item.module].short}</span>
+      <strong>${item.problem}</strong>
+      <p>${item.method}</p>
+      <p><strong>Kazanım:</strong> ${item.gain}</p>
+    </div>
+  `).join("");
+}
+
+function renderExecutiveSummary(items) {
+  const container = document.getElementById("executiveSummary");
+  const critical = items.filter((item) => item.priority === "Kritik" && item.status !== STATUS_TYPES.DONE);
+  const open = items.filter((item) => item.status !== STATUS_TYPES.DONE);
+  const riskCounts = groupBy(open, (item) => item.riskType);
+  const topRisk = Object.entries(riskCounts).sort((a, b) => b[1] - a[1])[0];
+  const topRiskText = topRisk ? `${RISK_TYPES[topRisk[0]]} (${topRisk[1]} kayıt)` : "Açık risk yok";
+
+  container.innerHTML = `
+    <div class="summary-note">
+      <strong>Genel durum:</strong> Panelde ${open.length} açık/planlı/devam eden kayıt izlenmektedir. Kritik öncelikli kayıt sayısı ${critical.length}.
+    </div>
+    <div class="summary-note">
+      <strong>Öncelikli risk alanı:</strong> ${topRiskText}. Bu alan için saha-merkez aksiyonlarının haftalık toplantıda kapatılması önerilir.
+    </div>
+    <div class="summary-note">
+      <strong>Üst yönetim beklentisi:</strong> Canlı geçiş öncesi kritik entegrasyon, eğitim ve yetki kontrol maddeleri tamamlanmalıdır.
+    </div>
+  `;
+}
+
+function renderDashboard() {
+  const filteredRequests = getFilteredRequests();
+  renderModuleCards(filteredRequests);
+  renderKpis(filteredRequests);
+  renderTable(filteredRequests);
+  renderRiskBars(filteredRequests);
+  renderCharts(filteredRequests);
+  renderImprovements();
+  renderExecutiveSummary(filteredRequests);
+}
+
+function inferRiskType(module, topic) {
+  const text = normalizeText(topic);
+
+  if (text.includes("yetki") || text.includes("erişim") || text.includes("kvkk") || text.includes("güvenlik")) return "SECURITY";
+  if (text.includes("eğitim") || text.includes("kullanım") || text.includes("form")) return "EDUCATION";
+  if (module === "PACS" || text.includes("dicom") || text.includes("hl7") || text.includes("entegrasyon")) return "INTEGRATION";
+  if (module === "LIS" || text.includes("sonuç") || text.includes("numune") || text.includes("kalite")) return "QUALITY";
+  return "CUSTOMER_REQUEST";
+}
+
+function inferAction(module) {
+  return {
+    HBYS: "Talep sınıflandırması, kullanıcı senaryosu ve rol bazlı eğitim kontrolü yapılacak",
+    BULUT: "Lokasyon bazlı kullanım farkı analiz edilerek merkezi takip listesine alınacak",
+    PACS: "DICOM/HL7 entegrasyon kontrol listesi ve görüntü iş akışı incelenecek",
+    LIS: "Numune, cihaz entegrasyonu ve kalite kontrol süreci analiz edilecek",
+  }[module];
+}
+
+function inferOwner(module) {
+  return {
+    HBYS: "Saha Ekibi + Merkez Proje Ekibi",
+    BULUT: "Müşteri Başarı + BT Ekibi",
+    PACS: "PACS Uzmanı + Radyoloji + BT",
+    LIS: "Laboratuvar Sorumlusu + Teknik Ekip",
+  }[module];
+}
+
+function bindEvents() {
+  document.getElementById("moduleFilter").addEventListener("change", (event) => {
+    state.moduleFilter = event.target.value;
+    renderDashboard();
+  });
+
+  document.getElementById("sourceFilter").addEventListener("change", (event) => {
+    state.sourceFilter = event.target.value;
+    renderDashboard();
+  });
+
+  document.getElementById("searchInput").addEventListener("input", (event) => {
+    state.searchText = event.target.value;
+    renderDashboard();
+  });
+
+  const navLinks = document.querySelectorAll(".nav-item");
+
+  navLinks.forEach((link) => {
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+
+      const targetId = link.dataset.section;
+      const targetElement = document.getElementById(targetId);
+
+      if (!targetElement) return;
+
+      targetElement.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+
+      navLinks.forEach((item) => item.classList.remove("active"));
+      link.classList.add("active");
+    });
+  });
+
+  // Sayfa elle kaydırıldığında aktif menüyü ilgili bölüme göre günceller.
+  const observedSections = ["dashboard", "requests", "risks", "improvement", "summary"]
+    .map((id) => document.getElementById(id))
+    .filter(Boolean);
+
+  const sectionObserver = new IntersectionObserver(
+    (entries) => {
+      const visibleEntry = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+
+      if (!visibleEntry) return;
+
+      const activeId = visibleEntry.target.id;
+
+      navLinks.forEach((link) => {
+        link.classList.toggle("active", link.dataset.section === activeId);
+      });
+    },
+    {
+      root: null,
+      threshold: [0.25, 0.4, 0.6],
+      rootMargin: "-15% 0px -55% 0px",
+    }
+  );
+
+  observedSections.forEach((section) => sectionObserver.observe(section));
+
+  const dialog = document.getElementById("requestDialog");
+
+  document.getElementById("openFormButton").addEventListener("click", () => dialog.showModal());
+  document.getElementById("closeFormButton").addEventListener("click", () => dialog.close());
+  document.getElementById("resetFormButton").addEventListener("click", () => document.getElementById("requestForm").reset());
+
+  document.getElementById("requestForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const module = document.getElementById("formModule").value;
+    const topic = document.getElementById("formTopic").value.trim();
+
+    const newRequest = createRequest({
+      id: getNextId(),
+      module,
+      sourceType: document.getElementById("formSource").value,
+      role: document.getElementById("formRole").value.trim(),
+      area: document.getElementById("formArea").value.trim(),
+      topic,
+      riskType: inferRiskType(module, topic),
+      status: STATUS_TYPES.OPEN,
+      action: inferAction(module),
+      owner: inferOwner(module),
+      effects: {
+        patientSafety: Number(document.getElementById("formPatientSafety").value),
+        operationalImpact: Number(document.getElementById("formOperationalImpact").value),
+        legalFinancialImpact: Number(document.getElementById("formLegalImpact").value),
+        userImpact: Number(document.getElementById("formUserImpact").value),
+        workaroundGap: Number(document.getElementById("formWorkaround").value),
+        contractFit: Number(document.getElementById("formContract").value),
+      },
+    });
+
+    requests = [newRequest, ...requests];
+    document.getElementById("requestForm").reset();
+    dialog.close();
+    renderDashboard();
+  });
+}
+
+bindEvents();
+renderDashboard();
+
+  </script>
+</body>
+</html>
